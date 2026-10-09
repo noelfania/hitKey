@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-24
+verified: 2026-07-25
 ---
 
 # 알려진 이슈

@@ -11,7 +11,7 @@ https://noelfania.github.io/shotKey/
 - **US QWERTY** desktop practice driven only by `keydown` (no text field)
 - **Japanese JIS** layout with an L-shaped Enter keycap
 - **Mobile Japanese kana flick** minigame for hiragana / katakana (on-screen 10-key pad)
-- Judgment feedback (PERFECT · GOOD · OK · MISS · TIME OUT on desktop; HIT / MISS on kana)
+- Judgment feedback (PERFECT · GOOD · OK · MISS · TIME OUT) with a focus gauge on desktop and kana
 - Local-only character stats, weak-key highlighting, themes, and settings (`localStorage`)
 - No accounts, no server, no database
 

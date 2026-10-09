@@ -335,7 +335,7 @@ export function createKanaSession() {
   }
 
   /**
-   * 게이지·스트릭·출제를 초기화한다. (누적 통계는 유지)
+   * 게이지·출제를 초기화한다. (누적 통계는 유지)
    */
   function restart() {
     clearLock();

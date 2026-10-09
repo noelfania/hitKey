@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs
+
+- Sync docs and Cursor guides with v1.4.2 behavior (kana dock layout, no Streak HUD, Endless as toggle, PERFECT/GOOD/OK on kana)
+
 ## [1.4.2] - 2026-07-24
 
 ### Changed
@@ -37,7 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Kana focus gauge (desktop-style decay, hit reward, MISS −15, TIME OUT)
 - Kana speed judgment (PERFECT / GOOD / OK) with matching audio and prompt animations
-- Kana Streak HUD and Restart on the bottom-right tall flick-pad key
+- Restart on the bottom-right tall flick-pad key (later a single cell in 1.4.2; Streak HUD was not shipped)
 
 ### Changed
 

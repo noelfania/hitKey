@@ -1,10 +1,17 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-04
+verified: 2026-07-25
 ---
 
 # 코딩·주석 규칙
+
+## 스택·린트
+
+- UI: **SolidJS** (`solid-js`, `jsxImportSource: "solid-js"`)
+- 빌드: Vite + `vite-plugin-solid`
+- 린트: ESLint flat config [`eslint.config.js`](../../eslint.config.js) + `eslint-plugin-solid` / `typescript-eslint`
+- 검증: `npm run lint`, `npm run build` (단위 테스트 스크립트 없음)
 
 ## 코드 스타일
 
@@ -14,7 +21,7 @@ verified: 2026-07-04
 
 ## JSDoc 규칙
 
-함수 선언부 바로 위에 완전한 JSDoc 블럭을 둡니다.
+공개 API·비직관적인 함수 선언부 바로 위에 JSDoc 블럭을 둡니다.
 
 - 첫 줄: 기능 요약
 - 모든 인수: `@param`
@@ -25,6 +32,7 @@ verified: 2026-07-04
 
 - 인수가 없는 함수는 불필요한 `@param`을 만들지 않습니다.
 - 반환값이 없는 함수/콜백은 억지로 `@returns`를 달지 않습니다.
+- 자명한 짧은 로컬 헬퍼에는 JSDoc을 강제하지 않습니다.
 
 ## 인라인 주석
 

@@ -1,12 +1,13 @@
 ---
 status: archived
 audience: operations
-verified: 2026-07-04
+verified: 2026-07-25
 ---
 
 # GitHub Pages 최초 설정 (1회)
 
-> **archived** — 저장소에 이미 적용된 경우 참고만. 반복 배포는 [../routine/deploy-github-pages.md](../routine/deploy-github-pages.md).
+> **archived** — 프로덕션 저장소(`noelfania/shotKey`)에는 이미 적용됨. fork·새 환경에서만 재실행.
+> 반복 배포는 [../routine/deploy-github-pages.md](../routine/deploy-github-pages.md).
 
 ## 저장소 설정
 

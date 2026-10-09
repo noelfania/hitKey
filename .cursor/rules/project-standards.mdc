@@ -24,6 +24,8 @@ alwaysApply: true
 | 아키텍처 | [docs/reference/architecture.md](docs/reference/architecture.md) |
 | SEO | [docs/reference/seo.md](docs/reference/seo.md) |
 | storage 키 | [docs/reference/storage-keys.md](docs/reference/storage-keys.md) |
+| 배포 사실 | [docs/reference/deployment-facts.md](docs/reference/deployment-facts.md) |
+| 알려진 이슈 | [docs/planning/known-issues.md](docs/planning/known-issues.md) |
 | 문서 지도 | [docs/README.md](docs/README.md) |
 
 ## 배포 (한 줄)
@@ -32,4 +34,4 @@ alwaysApply: true
 
 ## planning vs CHANGELOG
 
-- **planning/** = 할 일 · **CHANGELOG.md** = 한 일 (앱 "변경 내역" 링크)
+- **planning/** = 할 일 · **CHANGELOG.md** = 한 일 (앱 `Changelog` 링크)

@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-10
+verified: 2026-07-25
 ---
 
 # 키보드 레이아웃 확장 가이드
@@ -62,7 +62,7 @@ flowchart TD
 ### 3. 물리 키 매핑 (필요 시)
 
 4. 같은 `KeyboardEvent.code`를 쓰는 레이아웃이면 `getKeyboardEventKeyId` 변경 없음.
-5. JIS 전용처럼 **새 물리 키**가 있으면 `getKeyboardEventKeyId`의 `keyboardEventCodeMap`에 추가 (예: `IntlRo` → `"intl-ro"`).
+5. JIS 전용처럼 **새 물리 키**가 있으면 `getKeyboardEventKeyId`의 `keyboardEventCodeMap`에 추가 (예: `IntlRo` → `"intl-ro"`, `IntlYen` → `"intl-yen"`).
 
 ### 4. char 키 규칙
 

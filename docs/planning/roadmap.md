@@ -1,13 +1,16 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # 로드맵
 
 ## 완료 (CHANGELOG 참고)
 
+- v1.4.2: 카나 상단 클러스터 / 하단 도크 레이아웃, Restart 단일 셀, iOS 오디오 known-issue 문서 — [CHANGELOG.md](../../CHANGELOG.md)
+- v1.4.1: 카나 게이지 위치·Most missed 배치, Web Audio unlock 강화 — [CHANGELOG.md](../../CHANGELOG.md)
+- v1.4.0: 카나 집중 게이지·속도 판정(PERFECT/GOOD/OK)·Restart — [CHANGELOG.md](../../CHANGELOG.md)
 - v1.3.1: 카나 취약 문자 통계·랭킹·개별 위험 색상, MISS 경고 띠, 중앙 정렬 미리보기, 영문 README·스크린샷·SEO 문서 — [CHANGELOG.md](../../CHANGELOG.md)
 - v1.2.0: 다국어 SEO, 카나 모바일 풀스크린 UX — [CHANGELOG.md](../../CHANGELOG.md)
 - v1.1.0: US/JIS 레이아웃, 모바일 카나 미니게임, ShotKey 리네임 — [CHANGELOG.md](../../CHANGELOG.md)

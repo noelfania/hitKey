@@ -9,12 +9,14 @@
 - 핵심 레이아웃이 작은 화면에서 겹치지 않는지 확인한다.
 - `challenge-card`, `keyboard-panel`, `game-stage-footer` 배치가 무너지지 않는지 본다.
 - 현재 문자, 다음 문자, 판정 텍스트가 잘리는지 확인한다.
-- 모바일 카나에서 스크롤 없이 BuildMeta·컨트롤·프롬프트가 보이고 플릭 패드가 하단 1/3을 유지하는지 본다.
+- 모바일 카나: 스크롤 없이 상단 클러스터(BuildMeta·컨트롤·출제 `34dvh`) / spacer / 하단 도크(Most missed + 플릭 패드 `33.333dvh`)가 유지되는지 본다.
+- 카나 게이지가 출제 문자 바로 아래인지, Restart가 우하단 단일 셀인지 확인한다.
 - 카나 `Most missed`는 한 줄 말줄임, 현재 문자는 프롬프트 중심, 다음 3문자는 동일 크기로 보이는지 확인한다.
 
 ## Project Context
 
 - [docs/reference/gameplay-rules.md](../../docs/reference/gameplay-rules.md) — UI 구성
+- [docs/reference/kana-minigame-rules.md](../../docs/reference/kana-minigame-rules.md) — 카나 레이아웃
 - [docs/reference/architecture.md](../../docs/reference/architecture.md) — 컴포넌트 위치
 - 구현: `src/App.tsx`, `src/components/`, `src/mobile-kana/`
 

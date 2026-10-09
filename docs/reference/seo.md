@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # SEO
@@ -32,6 +32,7 @@ ShotKey는 GitHub Pages SPA다. 검색·공유용 메타는 [`index.html`](../..
 | `public/robots.txt` | `https://noelfania.github.io/shotKey/robots.txt` |
 | `public/sitemap.xml` | `https://noelfania.github.io/shotKey/sitemap.xml` |
 | `public/og-image.png` | `https://noelfania.github.io/shotKey/og-image.png` |
+| `public/favicon-Fallback1.png` | `https://noelfania.github.io/shotKey/favicon-Fallback1.png` (`index.html` favicon) |
 | `public/google19a206f5b83a8f38.html` | `https://noelfania.github.io/shotKey/google19a206f5b83a8f38.html` (Search Console 소유권 확인, 삭제 금지) |
 
 ## Google Search Console (수동)

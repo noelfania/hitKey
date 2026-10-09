@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # 로컬 개발

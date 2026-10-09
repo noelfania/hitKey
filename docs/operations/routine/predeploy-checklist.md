@@ -1,7 +1,7 @@
 ---
 status: active
 audience: operations
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # 배포 전 점검

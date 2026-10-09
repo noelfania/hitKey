@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # 게임·UI 규칙
@@ -14,7 +14,7 @@ verified: 2026-07-21
 
 ## 키보드 레이아웃
 
-- 지원: **US QWERTY**, **Japanese (JIS)**
+- 지원: **US QWERTY**, **Japanese (JIS)** (UI 라벨: `Japanese`)
 - 최초 방문 시 `shot-key:keyboard-layout`이 없으면 중앙 모달에서 선택 (필수)
 - 푸터 **Layout** 버튼으로 언제든 재선택
 - 레이아웃에 따라 온스크린 키캡·출제 풀(`base`/`shifted`/`keyId`)이 바뀜
@@ -24,34 +24,37 @@ verified: 2026-07-21
 ## 핵심 플레이
 
 - 훈련 문자: 영문자, 숫자, 기호 (선택한 레이아웃 배열)
-- 현재 문자 1개 + 다음 문자 N개 미리보기
+- 현재 문자 1개 + 다음 문자 **3개** 미리보기 (`previewCount`)
 - 정답: 즉시 다음 문자, 반응 속도에 따른 점수·게이지 보상
-- 오답: `MISS` + 1초 입력 잠금
-- 오답 문자: 몇 문제 뒤 재출제
+- 오답: `MISS` + 1초 입력 잠금 (`missLockMs`), 게이지 **−15** (`missPenalty`)
+- 오답 문자: `retryDelayMs` 5초 후, 앞으로 3~8문제 사이 재출제
 
-## 훈련 모드
+## 훈련 모드·Endless
 
 | 모드 | 설명 |
 |------|------|
 | All | 레이아웃 전체 |
 | Left | 왼손 담당 기본/Shift 문자 |
 | Right | 오른손 담당 기본/Shift 문자 |
-| Endless | 게이지 0%여도 세션 계속 |
 
-일반 모드: 게이지 0% → `TIME OUT`, 버틴 시간 표시.
+**Endless**는 모드가 아니라 별도 토글(`shot-key:endless-mode`). 켜면 게이지 0%여도 세션이 계속되고, best score / best survival 갱신을 억제한다.
+
+일반(Endless off): 게이지 0% → `TIME OUT`, 버틴 시간 표시.
+
+재시작: 푸터 Restart 또는 **Ctrl+Enter**.
 
 ## 판정·게이지
 
-- 판정: `PERFECT`, `GOOD`, `OK`, `MISS`, `TIME OUT`
+- 판정: `PERFECT`(≤450ms), `GOOD`(≤900ms), `OK`(그 외), `MISS`, `TIME OUT`
 - 게이지 100% 시작, **첫 입력 전까지 감소 없음**
-- 플레이 시작 후 비선형 decay
-- 빠른 정답 → 큰 보상, 오답 → 즉시 감소
+- 플레이 시작 후 비선형 decay (`getGaugeDecayPerTick`)
+- 빠른 정답 → 큰 보상, 오답 → 즉시 −15
 
 ## UI 구성
 
 - **challenge-card** — 현재/다음 문자, HUD 메타, 게이지, 판정
 - **keyboard-panel** — 키 시각화, 약점 하이라이트
-- **game-stage-footer** — 모드, 설정, 재시작
+- **game-stage-footer** — 모드, Endless, 설정(Guide/Flash 등), 재시작
 
 (구 mode-panel / hud / game-stage 역할은 위 컴포넌트에 통합)
 
@@ -61,10 +64,11 @@ verified: 2026-07-21
 - Shift 필요 시 보조 Shift 키 하이라이트
 - 약점 키: 누적 데이터 기반 색 짙어짐
 - 정답/오답: 카드 애니메이션·효과음 (각 on/off)
+- Guide(`keyboard-hints-visible`), Flash(`typed-key-flash-enabled`) 토글
 
 ## 사용자 설정·저장
 
-`localStorage`에 모드, 무한모드, 효과음, 시각효과, 키보드 패널, 폰트, **테마** 저장.
+`localStorage`에 모드, Endless, 효과음, 시각효과, 키보드 패널, Guide/Flash, 폰트, **테마** 저장.
 
 문자별 시도·오답·느린 반응·최근 이력도 저장 → 약점 강조·가중 출제.
 

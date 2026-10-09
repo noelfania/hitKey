@@ -1,7 +1,7 @@
 ---
 status: active
 audience: operations
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # 배포 사실 (reference)
@@ -17,13 +17,16 @@ verified: 2026-07-21
 
 - `base`: `/shotKey/` ([`vite.config.ts`](../../vite.config.ts))
 - 저장소명(`shotKey`)과 일치해야 GitHub Pages project site에서 asset 경로가 맞습니다.
+- 앱 버전·빌드일은 `package.json` 버전과 빌드 시각이 Vite `define`으로 주입된다 (`__APP_VERSION__`, `__APP_BUILD_DATE__`).
 
 ## GitHub Actions
 
 - 워크플로: [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)
 - 트리거: `main` push, `workflow_dispatch`
-- build: `npm ci` → lint → build → `dist` artifact
+- Node: **22** (`actions/setup-node`)
+- build: `npm ci` → lint → build → `dist` artifact (`upload-pages-artifact`)
 - deploy: `actions/deploy-pages`
+- concurrency 그룹 `pages`, `cancel-in-progress: true`
 
 ## Pages Source
 

@@ -1,12 +1,12 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-21
+verified: 2026-07-25
 ---
 
 # 아키텍처
 
-SolidJS + Vite 단일 페이지 앱. PC 쿼티와 모바일 카나 미니게임은 **진입만 공유**하고 게임 로직·UI는 분리한다.
+SolidJS + Vite 단일 페이지 앱. PC 쿼티와 모바일 카나 미니게임은 **진입만 공유**하고 게임 로직·UI는 분리한다. 카나는 게이지·속도 판정만 PC `game/scoring`·`game/constants`를 재사용한다.
 
 ## 진입 분기
 
@@ -16,11 +16,13 @@ SolidJS + Vite 단일 페이지 앱. PC 쿼티와 모바일 카나 미니게임�
 
 ```
 src/
-  main.tsx              # bootstrap: pc | kana 선택 후 render
-  App.tsx               # PC ShotKey 셸
+  main.tsx                 # bootstrap: pc | kana 선택 후 render
+  App.tsx                  # PC ShotKey 셸
+  App.css / index.css
   buildMeta.ts
   infoConsole.ts
-  game/                 # PC 쿼티 전용
+  vite-env.d.ts
+  game/                    # PC 쿼티 전용 (+ 카나가 scoring/constants 일부 재사용)
     constants.ts
     types.ts
     keyboardLayout.ts
@@ -31,18 +33,24 @@ src/
   storage/
     persistence.ts
   audio/
-    feedbackAudio.ts    # PC·카나 모두 import 가능 (상태 비공유)
+    feedbackAudio.ts       # PC·카나 모두 import 가능 (상태 비공유)
   hooks/
     createGameSession.ts
     useTheme.ts
-  components/           # PC UI (+ BuildMeta는 카나도 사용)
-  mobile-kana/          # 모바일 카나 미니게임 (쿼티 로직 비재사용)
+  components/              # PC UI (+ BuildMeta는 카나도 사용)
+    BuildMeta.tsx
+    ChallengeCard.tsx
+    ChallengeCharacter.tsx
+    GameFooter.tsx
+    KeyboardLayoutModal.tsx
+    KeyboardPanel.tsx
+  mobile-kana/             # 모바일 카나 미니게임 (쿼티 세션 비재사용)
     App.tsx
     styles.css
-    game/               # gojuon, challenge, kanaStats
-    input/              # flickMap, useFlickPad
+    game/                  # gojuon, challenge, kanaStats, types
+    input/                 # flickMap, useFlickPad
     hooks/createKanaSession.ts
-    components/         # KanaChallenge, FlickPad, KanaFooter
+    components/            # KanaChallenge, FlickPad, KanaFooter, KanaMostMissed
 ```
 
 ## 데이터 흐름 (PC 요약)
@@ -54,9 +62,9 @@ src/
 
 ## 데이터 흐름 (카나 요약)
 
-1. `createKanaSession` — 출제·스크립트 토글·문자 통계 (keydown 없음)
+1. `createKanaSession` — 출제·스크립트 토글·게이지·문자 통계 (keydown 없음)
 2. `FlickPad` pointer → `flickMap`으로 문자 확정 → `submitCharacter` → `kanaStats` 갱신
-3. `characterRiskMap` / `weakestCharacters` → 플릭 개별 글자 색·Most missed 랭킹
+3. `characterRiskMap` / `weakestCharacters` → 플릭 개별 글자 색·`KanaMostMissed` 랭킹
 4. 테마·BuildMeta·효과음 모듈·공통 `App.css`를 PC와 공유(세션 상태는 공유하지 않음)
 
 ## 관련 문서
