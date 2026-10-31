@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-25
+verified: 2026-10-31
 ---
 
 # 모바일 카나 미니게임 규칙
@@ -27,7 +27,7 @@ PC ShotKey(쿼티/`keydown`)와 **별도**인 모바일 전용 미니게임이�
 - MISS 시 상·하 사선 경고(문자 비가림), 600ms 입력 잠금
 - 스크립트별 누적 문자 통계·위험도·`Most missed` 상위 5 랭킹(하단 도크, 플릭 패드 위)
 - 플릭 키 **개별 글자** 위험 색상(키 전체가 아님, 위험도 `0~0.95`)
-- 스크립트 토글(히라/카타), 효과음 on/off (효과음 설정은 새로고침 시 기본 on; Sound ON 시 확인음으로 Web Audio unlock)
+- 스크립트 토글(히라/카타, 다른 스크립트로 전환 시 게이지·출제 초기화, 누적 통계 유지), 효과음 on/off (`shot-key:sound-enabled`에 저장; Sound ON 시 확인음으로 Web Audio unlock)
 - 모바일 뷰포트 고정(스크롤 없음): 상단 클러스터(BuildMeta·스크립트/사운드·출제 `.kana-challenge` `34dvh`) → 중간 여백(spacer) → 하단 도크(Most missed + 플릭 패드 `33.333dvh`)
 
 **미포함**
@@ -39,7 +39,7 @@ PC ShotKey(쿼티/`keydown`)와 **별도**인 모바일 전용 미니게임이�
 
 ## 알려진 이슈
 
-- **iOS/WebKit 효과음 불안정·무음** — Sound ON·unlock 완화 후에도 기기/브라우저에 따라 들리지 않을 수 있다. 추적: [known-issues.md](../planning/known-issues.md)
+- **iOS/WebKit 효과음 불안정·무음** — v1.4.3에서 유력 원인을 수정했고 실기기 확인을 기다리는 중이다. 추적: [known-issues.md](../planning/known-issues.md)
 
 ## 진입
 
@@ -54,6 +54,8 @@ PC ShotKey(쿼티/`keydown`)와 **별도**인 모바일 전용 미니게임이�
 - 키 **탭** → 해당 행 대표음(center)
 - **플릭**(상·하·좌·우) → 같은 행의 대응하는 음 (`flickMap.ts`)
 - 확정 문자 === 출제 문자 → 속도 티어 정답, 아니면 MISS(+600ms 입력 잠금)
+- 반응 시간은 MISS 후 잠금 해제 시점부터 다시 잰다. 탭이 숨겨진 동안 게이지 감소를 멈춘다
+- 두 손가락을 겹쳐 눌러도 포인터별로 각각 확정한다
 - MISS 잠금 중 프롬프트 **상·하**에만 황색/흑색 사선 띠(중앙 LOCKED/blur/문자 덮개 없음)
 - 게이지 0% → `TIME OUT`, 플릭 입력 무시, Restart로 게이지·출제 리셋(누적 통계 유지)
 - `や`행은 `ゆ`/`よ`/`「`/`」` 플릭, `わ`행은 `を`/`ん`/`ー` 플릭, 구두점 키는 빈 방향이 있음(해당 플릭은 무시)
@@ -72,6 +74,7 @@ PC ShotKey(쿼티/`keydown`)와 **별도**인 모바일 전용 미니게임이�
 | 키 | 내용 |
 |----|------|
 | `shot-key:kana-script` | `hiragana` \| `katakana` |
+| `shot-key:sound-enabled` | 효과음 on/off (PC와 공유) |
 | `shot-key:kana-character-stats:hiragana` | 히라가나(+해당 스크립트 구두점) 문자 통계 JSON |
 | `shot-key:kana-character-stats:katakana` | 카타카나(+해당 스크립트 구두점) 문자 통계 JSON |
 

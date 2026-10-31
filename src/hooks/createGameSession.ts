@@ -41,6 +41,7 @@ import {
   getGroupLabel,
   getModeOption,
 } from "../game/formatting";
+import { isGameCharacterKey } from "../game/keyInput";
 import {
   getKeyboardEventKeyId,
   getKeyboardKeyMap,
@@ -76,6 +77,7 @@ import {
   readStoredTypingFontPreset,
   writeStoredValue,
 } from "../storage/persistence";
+import { createDocumentVisible } from "./createDocumentVisible";
 
 const placeholderChallenge: ChallengeEntry = {
   character: "a",
@@ -91,9 +93,12 @@ const placeholderQueue: ChallengeQueue = {
 
 /**
  * 타이핑 훈련 세션의 상태, 입력 처리, 피드백, 출제 큐 갱신을 관리한다.
+ * @param options.isInputBlocked 모달 등으로 게임 입력을 받지 않아야 하면 true
  * @returns 화면 컴포넌트에 전달할 반응형 상태와 핸들러
  */
-export function createGameSession() {
+export function createGameSession(
+  options: { isInputBlocked?: () => boolean } = {},
+) {
   const initialLayout = readStoredKeyboardLayout();
   const initialMode = readStoredTrainingMode();
   const initialStats = readStoredCharacterStats();
@@ -170,7 +175,15 @@ export function createGameSession() {
   const canAcceptInput = createMemo(
     () => keyboardLayout() !== null && (endlessModeEnabled() || gauge() > 0),
   );
-  const isRunning = createMemo(() => hasStarted() && canAcceptInput());
+  const documentVisible = createDocumentVisible((hiddenMs) => {
+    if (sessionStartedAt > 0) {
+      sessionStartedAt += hiddenMs;
+    }
+    challengeStartedAt = Date.now();
+  });
+  const isRunning = createMemo(
+    () => hasStarted() && canAcceptInput() && documentVisible(),
+  );
   const selectedFontPreset = createMemo(
     () =>
       typingFontPresets.find((preset) => preset.id === selectedFontPresetId()) ??
@@ -404,7 +417,7 @@ export function createGameSession() {
 
     retriggerAnimationClass(
       challengeCardEl,
-      kind === "perfect" ? "is-perfect-pop" : "",
+      kind === "perfect" ? "is-perfect-pop" : "is-hit-flash",
     );
   };
 
@@ -591,6 +604,10 @@ export function createGameSession() {
       // 키 입력 제스처에서 AudioContext unlock (iOS/WebKit)
       feedbackAudio.unlockAudio();
 
+      if (options.isInputBlocked?.()) {
+        return;
+      }
+
       triggerTypedKeyFlash(getKeyboardEventKeyId(event.code));
 
       if (event.ctrlKey && event.key === "Enter") {
@@ -599,7 +616,14 @@ export function createGameSession() {
         return;
       }
 
-      if (!canAcceptInput() || isInputLocked() || event.key === "Shift") {
+      if (!isGameCharacterKey(event)) {
+        return;
+      }
+
+      // Firefox 빠른 찾기(', /) 등 브라우저 기본 동작이 게임을 가로채지 않게 한다.
+      event.preventDefault();
+
+      if (!canAcceptInput() || isInputLocked()) {
         return;
       }
 
@@ -608,12 +632,9 @@ export function createGameSession() {
       }
 
       const pressedKey = event.key;
+      const isFirstInput = !hasStarted();
 
-      if (pressedKey.length !== 1) {
-        return;
-      }
-
-      if (!hasStarted()) {
+      if (isFirstInput) {
         setHasStarted(true);
         sessionStartedAt = Date.now();
       }
@@ -635,7 +656,7 @@ export function createGameSession() {
         const nextCharacterStats = updateCharacterStatsOnHit(
           characterStats(),
           currentChallenge.character,
-          elapsedMs,
+          isFirstInput ? null : elapsedMs,
         );
         const advanceResult = advanceChallengeQueueWithRetries(
           challengeQueue(),
@@ -735,6 +756,8 @@ export function createGameSession() {
           setLockRemainingMs(0);
           missLockEndsAt = 0;
           missLockTimer = null;
+          // 잠금 시간은 반응 시간이 아니므로 해제 시점부터 다시 잰다.
+          challengeStartedAt = Date.now();
         }, missLockMs);
       } else {
         setIsInputLocked(false);

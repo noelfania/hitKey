@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-25
+verified: 2026-10-31
 ---
 
 # 아키텍처
@@ -26,6 +26,7 @@ src/
     constants.ts
     types.ts
     keyboardLayout.ts
+    keyInput.ts            # keydown 판정 대상 필터
     challengeQueue.ts
     scoring.ts
     stats.ts
@@ -36,6 +37,7 @@ src/
     feedbackAudio.ts       # PC·카나 모두 import 가능 (상태 비공유)
   hooks/
     createGameSession.ts
+    createDocumentVisible.ts # 탭 표시 여부 (PC·카나 게이지 일시정지)
     useTheme.ts
   components/              # PC UI (+ BuildMeta는 카나도 사용)
     BuildMeta.tsx
@@ -66,6 +68,10 @@ src/
 2. `FlickPad` pointer → `flickMap`으로 문자 확정 → `submitCharacter` → `kanaStats` 갱신
 3. `characterRiskMap` / `weakestCharacters` → 플릭 개별 글자 색·`KanaMostMissed` 랭킹
 4. 테마·BuildMeta·효과음 모듈·공통 `App.css`를 PC와 공유(세션 상태는 공유하지 않음)
+
+## 테스트
+
+Vitest(`npm test`, 설정: `vitest.config.ts`). 순수 로직만 대상으로 하며 테스트는 대상 코드 옆 `*.test.ts`에 둔다. 세션·UI 동작은 [push 전 검증](../development/verify-before-push.md)의 수동 플레이로 확인한다.
 
 ## 관련 문서
 

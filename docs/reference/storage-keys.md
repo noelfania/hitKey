@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-25
+verified: 2026-10-31
 ---
 
 # localStorage 키
@@ -13,7 +13,7 @@ verified: 2026-07-25
 | `shot-key:training-mode` | `all` \| `left` \| `right` |
 | `shot-key:endless-mode` | `"true"` \| `"false"` (문자열 boolean) |
 | `shot-key:character-stats` | 문자별 학습 JSON |
-| `shot-key:sound-enabled` | PC 효과음 on/off (카나는 저장하지 않음) |
+| `shot-key:sound-enabled` | 효과음 on/off (PC·카나 공유) |
 | `shot-key:visual-effects-enabled` | 시각효과 on/off |
 | `shot-key:keyboard-panel-visible` | 키보드 패널 표시 |
 | `shot-key:keyboard-hints-visible` | 키 가이드 하이라이트 (Guide) |
@@ -30,6 +30,6 @@ verified: 2026-07-25
 
 읽기/쓰기:
 
-- 공용·PC 키: [`src/storage/persistence.ts`](../../src/storage/persistence.ts) 헬퍼
-- `shot-key:kana-script`: 쓰기는 `writeStoredValue`(persistence), 읽기는 `createKanaSession`의 `readStoredKanaScript()`가 `localStorage` 직접 사용
+- 공용·PC 키: [`src/storage/persistence.ts`](../../src/storage/persistence.ts) 헬퍼. 저장소 차단·용량 초과 시 기본값으로 동작하며 예외를 던지지 않음
+- `shot-key:kana-script`: `createKanaSession`이 persistence 헬퍼(`readStoredString`, `writeStoredValue`) 사용
 - 카나 문자 통계: `kanaStats.ts`가 직접 검증·저장

@@ -8,6 +8,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-10-31
+
+### Fixed
+
+- Audio: a `resume()` that never settles on iOS/WebKit no longer blocks all later sounds; every gesture retries the unlock, including flick `pointerup` and Restart `click` (not yet confirmed on a physical iPhone, see [known issues](docs/planning/known-issues.md))
+- PC: non-perfect hits no longer throw a `SyntaxError`, and the hit flash now plays
+- PC: browser shortcuts (Ctrl/Cmd/Alt combinations) and Space no longer count as MISS
+- PC: game input is ignored while the layout modal is open
+- Kana: switching script after TIME OUT no longer leaves the game stuck on READY; a switch now restarts the session and keeps cumulative stats
+- Kana: overlapping two-thumb input is no longer dropped
+- Response time is measured from the end of the MISS lock, so a fast retry can earn PERFECT/GOOD on PC and kana
+- PC: idle time before the first input no longer affects per-character response statistics
+- Gauge and survival time pause while the tab is hidden, so best survival is not inflated by throttled timers
+- Blocked or full `localStorage` no longer breaks the app
+
+### Changed
+
+- Kana Sound setting persists in the shared `shot-key:sound-enabled` key
+- Selecting the already active kana script no longer restarts the session
+
+### Accessibility
+
+- Limit live regions to the current character and judgment
+- Layout modal moves focus on open, restores it on close, and closes with Esc when optional
+- Add `aria-pressed` to kana toggles, focus outlines for modal and kana buttons, and global `prefers-reduced-motion` handling
+
+### Internal
+
+- Add Vitest (`npm test`) and run it in the Pages workflow
+- Update dependencies with `npm audit fix`, including the critical `seroval` advisories in `solid-js`
+
 ### Docs
 
 - Sync docs and Cursor guides with v1.4.2 behavior (kana dock layout, no Streak HUD, Endless as toggle, PERFECT/GOOD/OK on kana)

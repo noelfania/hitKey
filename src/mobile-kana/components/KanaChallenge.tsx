@@ -24,7 +24,7 @@ export function KanaChallenge(props: KanaChallengeProps) {
   };
 
   return (
-    <section class="kana-challenge" aria-live="polite">
+    <section class="kana-challenge">
       <div
         ref={(el) => props.setPromptRef(el)}
         classList={{
@@ -39,7 +39,7 @@ export function KanaChallenge(props: KanaChallengeProps) {
         </Show>
 
         <div class="kana-prompt-stage">
-          <div class="kana-current-slot">
+          <div class="kana-current-slot" aria-live="polite">
             <span class="kana-current">{props.character()}</span>
           </div>
           <div class="kana-upcoming-slot" aria-label="Upcoming kana">
@@ -65,7 +65,9 @@ export function KanaChallenge(props: KanaChallengeProps) {
           </div>
         </div>
 
-        <p class="kana-status">{props.feedback().label}</p>
+        <p class="kana-status" aria-live="polite">
+          {props.feedback().label}
+        </p>
         <p class="kana-status-detail">
           {props.feedback().detail}
           <Show when={props.feedbackDetailAccent() !== null}>

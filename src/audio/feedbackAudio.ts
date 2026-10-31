@@ -3,16 +3,18 @@ export type FeedbackAudioTone = "ok" | "good" | "perfect" | "miss";
 /** 판정 효과음 공통 gain (Web Audio 1.0 = 최대) */
 const FEEDBACK_TONE_VOLUME = 1;
 
+/** resume이 이보다 늦게 끝나면 판정과 어긋나므로 해당 톤은 버린다 */
+const MAX_TONE_DELAY_MS = 150;
+
 /**
  * 효과음 재생 함수 묶음을 생성한다.
- * iOS/WebKit은 AudioContext가 suspended/interrupted일 수 있으므로,
- * 사용자 제스처에서 silent buffer unlock 후 resume하고 톤을 재생한다.
- * @returns AudioContext 준비, 톤 재생, 판정별 피드백 재생 함수
+ * iOS/WebKit은 AudioContext가 suspended/interrupted일 수 있고 제스처로 인정되지 않은
+ * resume은 끝나지 않을 수 있으므로, 제스처마다 대기 없이 unlock을 다시 시도한다.
+ * @returns 오디오 unlock, 톤 재생, 판정별 피드백 재생 함수
  */
 export function createFeedbackAudio() {
   const audioContextRef: { current: AudioContext | null } = { current: null };
   let soundEnabled = true;
-  let unlockPromise: Promise<AudioContext | null> | null = null;
 
   /**
    * AudioContext 인스턴스를 만들거나 기존 것을 반환한다.
@@ -21,6 +23,10 @@ export function createFeedbackAudio() {
   function getOrCreateAudioContext(): AudioContext | null {
     if (typeof window === "undefined") {
       return null;
+    }
+
+    if (audioContextRef.current?.state === "closed") {
+      audioContextRef.current = null;
     }
 
     if (audioContextRef.current !== null) {
@@ -38,7 +44,12 @@ export function createFeedbackAudio() {
       return null;
     }
 
-    audioContextRef.current = new AudioContextConstructor();
+    try {
+      audioContextRef.current = new AudioContextConstructor();
+    } catch {
+      return null;
+    }
+
     return audioContextRef.current;
   }
 
@@ -59,49 +70,68 @@ export function createFeedbackAudio() {
   }
 
   /**
-   * AudioContext를 준비하고 suspended/interrupted면 unlock·resume한다.
-   * 호출은 가능하면 click/pointerdown 등 사용자 제스처 안에서 시작한다.
-   * @returns 사용 가능한 context, 불가 시 null
+   * silent buffer 재생과 resume을 호출 콜스택 안에서 동기적으로 시작한다.
+   * @param context 대상 AudioContext
+   * @returns resume 완료 promise. 끝나지 않을 수 있으므로 공유해서 기다리지 않는다
    */
-  async function ensureAudioContext(): Promise<AudioContext | null> {
-    const context = getOrCreateAudioContext();
-    if (context === null) {
-      return null;
-    }
+  function requestResume(context: AudioContext): Promise<void> {
+    playSilentUnlockBuffer(context);
 
-    if (context.state === "closed") {
-      audioContextRef.current = null;
-      return getOrCreateAudioContext();
+    try {
+      return Promise.resolve(context.resume());
+    } catch (error) {
+      return Promise.reject(error);
     }
-
-    if (
-      context.state === "suspended" ||
-      (context.state as string) === "interrupted"
-    ) {
-      if (unlockPromise === null) {
-        unlockPromise = (async () => {
-          try {
-            playSilentUnlockBuffer(context);
-            await context.resume();
-          } catch {
-            // resume 거부 시 다음 제스처에서 재시도
-          } finally {
-            unlockPromise = null;
-          }
-          return audioContextRef.current;
-        })();
-      }
-      await unlockPromise;
-    }
-
-    return audioContextRef.current;
   }
 
   /**
-   * 사용자 제스처에서 오디오 잠금을 푼다. (Sound 토글·플릭 pointerdown 등)
+   * context가 재생 가능하면 즉시, 아니면 resume 직후 재생한다.
+   * @param play context를 받아 톤을 스케줄하는 함수
+   */
+  function playWhenRunning(play: (context: AudioContext) => void) {
+    const context = getOrCreateAudioContext();
+    if (context === null) {
+      return;
+    }
+
+    if (context.state === "running") {
+      play(context);
+      return;
+    }
+
+    const requestedAt = Date.now();
+
+    requestResume(context).then(
+      () => {
+        if (
+          soundEnabled &&
+          audioContextRef.current === context &&
+          context.state === "running" &&
+          Date.now() - requestedAt <= MAX_TONE_DELAY_MS
+        ) {
+          play(context);
+        }
+      },
+      () => {
+        // resume 거부 시 다음 제스처에서 재시도
+      },
+    );
+  }
+
+  /**
+   * 사용자 제스처에서 오디오 잠금을 푼다. (Sound 토글·플릭 pointerup·keydown 등)
    */
   function unlockAudio() {
-    void ensureAudioContext();
+    if (!soundEnabled) {
+      return;
+    }
+
+    const context = getOrCreateAudioContext();
+    if (context !== null && context.state !== "running") {
+      requestResume(context).catch(() => {
+        // resume 거부 시 다음 제스처에서 재시도
+      });
+    }
   }
 
   /**
@@ -181,46 +211,16 @@ export function createFeedbackAudio() {
       return;
     }
 
-    void (async () => {
-      const context = await ensureAudioContext();
-      if (context === null || context.state === "closed") {
-        return;
-      }
-      if (
-        context.state === "suspended" ||
-        (context.state as string) === "interrupted"
-      ) {
-        try {
-          playSilentUnlockBuffer(context);
-          await context.resume();
-        } catch {
-          return;
-        }
-      }
+    playWhenRunning((context) => {
       playFeedbackTone(context, tone);
-    })();
+    });
   }
 
   /**
    * Sound ON 제스처에서 unlock + 짧은 확인음을 재생한다.
    */
   function playEnableChime() {
-    void (async () => {
-      const context = await ensureAudioContext();
-      if (context === null || context.state === "closed") {
-        return;
-      }
-      if (
-        context.state === "suspended" ||
-        (context.state as string) === "interrupted"
-      ) {
-        try {
-          playSilentUnlockBuffer(context);
-          await context.resume();
-        } catch {
-          return;
-        }
-      }
+    playWhenRunning((context) => {
       playTone(
         context,
         880,
@@ -229,7 +229,7 @@ export function createFeedbackAudio() {
         FEEDBACK_TONE_VOLUME,
         "sine",
       );
-    })();
+    });
   }
 
   /**
@@ -242,21 +242,16 @@ export function createFeedbackAudio() {
     options?: { playChime?: boolean },
   ) {
     soundEnabled = enabled;
-    if (!enabled) {
-      return;
-    }
-    if (options?.playChime) {
+    // 제스처 밖 초기화에서 AudioContext를 만들지 않도록 확인음 요청 때만 재생한다.
+    if (enabled && options?.playChime) {
       playEnableChime();
-      return;
     }
-    unlockAudio();
   }
 
   /**
    * 사용 중인 AudioContext를 닫는다.
    */
   function closeAudioContext() {
-    unlockPromise = null;
     if (audioContextRef.current !== null) {
       void audioContextRef.current.close();
       audioContextRef.current = null;
@@ -264,7 +259,6 @@ export function createFeedbackAudio() {
   }
 
   return {
-    ensureAudioContext,
     unlockAudio,
     playTone,
     setSoundEnabled,

@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, createEffect, onCleanup } from "solid-js";
 import { keyboardLayoutOptions } from "../game/constants";
 import { getKeyboardRows } from "../game/keyboardLayout";
 import type { KeyboardLayoutId } from "../game/types";
@@ -20,6 +20,35 @@ type KeyboardLayoutModalProps = {
  * @param props.onClose 닫기 콜백 (required가 아닐 때만)
  */
 export function KeyboardLayoutModal(props: KeyboardLayoutModalProps) {
+  let dialogEl: HTMLDivElement | undefined;
+
+  createEffect(() => {
+    if (!props.open) {
+      return;
+    }
+
+    const previousFocus = document.activeElement;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !props.required) {
+        props.onClose();
+      }
+    };
+
+    const initialFocus =
+      dialogEl?.querySelector<HTMLElement>(".layout-modal-option.is-active") ??
+      dialogEl?.querySelector<HTMLElement>("button");
+
+    initialFocus?.focus();
+    window.addEventListener("keydown", handleKeyDown);
+
+    onCleanup(() => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    });
+  });
+
   /**
    * 배경 클릭 시 필수 선택이 아니면 모달을 닫는다.
    */
@@ -37,6 +66,7 @@ export function KeyboardLayoutModal(props: KeyboardLayoutModalProps) {
         onClick={handleBackdropClick}
       >
         <div
+          ref={dialogEl}
           class="layout-modal"
           role="dialog"
           aria-modal="true"

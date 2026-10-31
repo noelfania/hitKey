@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-25
+verified: 2026-10-31
 ---
 
 # 게임·UI 규칙
@@ -19,6 +19,7 @@ verified: 2026-07-25
 - 푸터 **Layout** 버튼으로 언제든 재선택
 - 레이아웃에 따라 온스크린 키캡·출제 풀(`base`/`shifted`/`keyId`)이 바뀜
 - 판정은 `event.key`와 도전 문자 문자열 일치
+- Ctrl/Cmd/Alt 조합, Space, 레이아웃 모달이 열린 동안의 입력은 판정하지 않음 (AltGr 문자는 판정)
 - 새 레이아웃 추가 절차: [keyboard-layout-extensibility.md](keyboard-layout-extensibility.md)
 
 ## 핵심 플레이
@@ -46,7 +47,10 @@ verified: 2026-07-25
 ## 판정·게이지
 
 - 판정: `PERFECT`(≤450ms), `GOOD`(≤900ms), `OK`(그 외), `MISS`, `TIME OUT`
+- 반응 시간은 문자가 나온 시점부터 재며, MISS 후에는 잠금 해제 시점부터 다시 잰다
+- 세션 첫 입력의 반응 시간은 문자별 응답 통계에서 제외한다 (보상 판정에는 사용)
 - 게이지 100% 시작, **첫 입력 전까지 감소 없음**
+- 탭이 숨겨진 동안 게이지 감소와 버틴 시간 측정을 멈춘다
 - 플레이 시작 후 비선형 decay (`getGaugeDecayPerTick`)
 - 빠른 정답 → 큰 보상, 오답 → 즉시 −15
 

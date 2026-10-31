@@ -13,6 +13,7 @@ import {
   decayIntervalMs,
   gaugeMax,
   missPenalty,
+  soundEnabledStorageKey,
   startingGauge,
 } from "../../game/constants";
 import { formatElapsedDisplay } from "../../game/formatting";
@@ -20,7 +21,12 @@ import {
   getGaugeDecayPerTick,
   getRewardBySpeed,
 } from "../../game/scoring";
-import { writeStoredValue } from "../../storage/persistence";
+import { createDocumentVisible } from "../../hooks/createDocumentVisible";
+import {
+  readStoredBoolean,
+  readStoredString,
+  writeStoredValue,
+} from "../../storage/persistence";
 import { buildUpcoming, pickRandomChallenge } from "../game/challenge";
 import {
   buildKanaCharacterRiskMap,
@@ -49,16 +55,9 @@ const readyFeedback: KanaFeedback = {
  * 저장된 카나 스크립트를 읽는다.
  */
 export function readStoredKanaScript(): KanaScript {
-  if (typeof window === "undefined") {
-    return "hiragana";
-  }
-  try {
-    const stored = window.localStorage.getItem(kanaScriptStorageKey);
-    if (stored === "hiragana" || stored === "katakana") {
-      return stored;
-    }
-  } catch {
-    // localStorage 불가 시 기본값
+  const stored = readStoredString(kanaScriptStorageKey);
+  if (stored === "hiragana" || stored === "katakana") {
+    return stored;
   }
   return "hiragana";
 }
@@ -71,6 +70,8 @@ export function createKanaSession() {
   const initialScript = readStoredKanaScript();
   const initialChallenge = pickRandomChallenge(initialScript);
   const initialStats = readStoredKanaCharacterStats(initialScript);
+  const initialSoundEnabled = readStoredBoolean(soundEnabledStorageKey, true);
+  feedbackAudio.setSoundEnabled(initialSoundEnabled);
 
   const [script, setScriptState] = createSignal<KanaScript>(initialScript);
   const [challenge, setChallenge] = createSignal(initialChallenge);
@@ -81,7 +82,7 @@ export function createKanaSession() {
     createSignal<KanaCharacterStats>(initialStats);
   const [feedback, setFeedback] = createSignal<KanaFeedback>(readyFeedback);
   const [isInputLocked, setIsInputLocked] = createSignal(false);
-  const [soundEnabled, setSoundEnabledState] = createSignal(true);
+  const [soundEnabled, setSoundEnabledState] = createSignal(initialSoundEnabled);
   const [gauge, setGauge] = createSignal(startingGauge);
   const [hasStarted, setHasStarted] = createSignal(false);
   const [timeoutElapsedMs, setTimeoutElapsedMs] = createSignal<number | null>(
@@ -94,7 +95,15 @@ export function createKanaSession() {
   let promptEl: HTMLElement | undefined;
 
   const canAcceptInput = createMemo(() => gauge() > 0);
-  const isRunning = createMemo(() => hasStarted() && canAcceptInput());
+  const documentVisible = createDocumentVisible((hiddenMs) => {
+    if (sessionStartedAt > 0) {
+      sessionStartedAt += hiddenMs;
+    }
+    challengeStartedAt = Date.now();
+  });
+  const isRunning = createMemo(
+    () => hasStarted() && canAcceptInput() && documentVisible(),
+  );
 
   const characterRiskMap = createMemo(() =>
     buildKanaCharacterRiskMap(characterStats()),
@@ -204,15 +213,17 @@ export function createKanaSession() {
   }
 
   /**
-   * 히라가나/카타카나를 전환한다.
+   * 히라가나/카타카나를 전환하고 새 스크립트로 세션을 다시 시작한다.
    * @param next 전환할 스크립트
    */
   function setScript(next: KanaScript) {
+    if (next === script()) {
+      return;
+    }
     setScriptState(next);
     writeStoredValue(kanaScriptStorageKey, next);
     setCharacterStats(readStoredKanaCharacterStats(next));
-    clearLock();
-    reshuffle(next);
+    restart();
   }
 
   /**
@@ -235,6 +246,8 @@ export function createKanaSession() {
     lockTimer = setTimeout(() => {
       lockTimer = null;
       setIsInputLocked(false);
+      // 잠금 시간은 반응 시간이 아니므로 해제 시점부터 다시 잰다.
+      challengeStartedAt = Date.now();
     }, kanaMissLockMs);
   }
 
@@ -356,6 +369,7 @@ export function createKanaSession() {
     options?: { playChime?: boolean },
   ) {
     setSoundEnabledState(enabled);
+    writeStoredValue(soundEnabledStorageKey, String(enabled));
     feedbackAudio.setSoundEnabled(enabled, options);
   }
 
@@ -391,6 +405,13 @@ export function createKanaSession() {
     onCleanup(() => {
       window.clearInterval(decayTimer);
     });
+  });
+
+  onCleanup(() => {
+    if (lockTimer !== null) {
+      clearTimeout(lockTimer);
+    }
+    feedbackAudio.closeAudioContext();
   });
 
   return {

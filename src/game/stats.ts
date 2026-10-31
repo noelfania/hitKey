@@ -238,17 +238,17 @@ export function getVisualRiskAlpha(stat?: CharacterStat) {
  * 정답 입력 시 문자별 누적 학습 데이터를 갱신한다.
  * @param characterStats 전체 문자 통계 맵
  * @param character 이번에 맞힌 문자
- * @param elapsedMs 이번 입력 반응 시간
+ * @param elapsedMs 이번 입력 반응 시간, 세션 첫 입력처럼 측정이 무의미하면 null
  * @returns 정답 반영 후의 문자 통계 맵
  */
 export function updateCharacterStatsOnHit(
   characterStats: CharacterStats,
   character: string,
-  elapsedMs: number,
+  elapsedMs: number | null,
 ) {
   const currentStat = characterStats[character] ?? createEmptyCharacterStat();
-  const nextOutcome: RecentOutcome =
-    elapsedMs > slowResponseThresholdMs ? "slow" : "hit";
+  const isSlow = elapsedMs !== null && elapsedMs > slowResponseThresholdMs;
+  const nextOutcome: RecentOutcome = isSlow ? "slow" : "hit";
 
   return {
     ...characterStats,
@@ -256,10 +256,9 @@ export function updateCharacterStatsOnHit(
       ...currentStat,
       attempts: currentStat.attempts + 1,
       seen: currentStat.seen + 1,
-      solvedCount: currentStat.solvedCount + 1,
-      totalResponseMs: currentStat.totalResponseMs + elapsedMs,
-      slowCount:
-        currentStat.slowCount + (elapsedMs > slowResponseThresholdMs ? 1 : 0),
+      solvedCount: currentStat.solvedCount + (elapsedMs === null ? 0 : 1),
+      totalResponseMs: currentStat.totalResponseMs + (elapsedMs ?? 0),
+      slowCount: currentStat.slowCount + (isSlow ? 1 : 0),
       lastSeenAt: Date.now(),
       recentOutcomes: appendRecentOutcome(
         currentStat.recentOutcomes,

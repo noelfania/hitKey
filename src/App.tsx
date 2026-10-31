@@ -13,9 +13,9 @@ import type { KeyboardLayoutId } from "./game/types";
  * 타이핑 훈련 화면의 최상위 셸 컴포넌트다.
  */
 export default function App() {
-  const session = createGameSession();
-  const theme = useTheme();
   const [layoutModalOpen, setLayoutModalOpen] = createSignal(false);
+  const session = createGameSession({ isInputBlocked: layoutModalOpen });
+  const theme = useTheme();
 
   onMount(() => {
     if (session.keyboardLayout() === null) {
@@ -35,7 +35,7 @@ export default function App() {
   return (
     <main class="game-shell" style={session.appStyle()}>
       <BuildMeta theme={theme.theme} setTheme={theme.setTheme} />
-      <section class="game-stage" aria-live="polite">
+      <section class="game-stage">
         <div class="game-stage-main">
           <ChallengeCard
             setChallengeCardRef={session.setChallengeCardRef}

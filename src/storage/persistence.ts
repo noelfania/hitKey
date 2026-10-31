@@ -19,10 +19,22 @@ import type {
   TypingFontPresetId,
 } from "../game/types";
 
-export function canUseStorage() {
-  return (
-    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
-  );
+/**
+ * localStorage에서 문자열 값을 읽는다.
+ * 저장소가 차단된 환경에서는 접근만으로도 예외가 나므로 함께 처리한다.
+ * @param key 읽어올 localStorage 키
+ * @returns 저장값, 없거나 사용할 수 없으면 null
+ */
+export function readStoredString(key: string) {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -48,11 +60,7 @@ function isTypingFontPresetId(value: string): value is TypingFontPresetId {
  * @returns 저장값이 없거나 잘못되면 기본 모드인 all
  */
 export function readStoredTrainingMode() {
-  if (!canUseStorage()) {
-    return "all" as TrainingMode;
-  }
-
-  const storedValue = window.localStorage.getItem(trainingModeStorageKey);
+  const storedValue = readStoredString(trainingModeStorageKey);
 
   if (storedValue !== null && isTrainingMode(storedValue)) {
     return storedValue;
@@ -68,11 +76,7 @@ export function readStoredTrainingMode() {
  * @returns 복원된 boolean 값
  */
 export function readStoredBoolean(key: string, fallbackValue: boolean) {
-  if (!canUseStorage()) {
-    return fallbackValue;
-  }
-
-  const storedValue = window.localStorage.getItem(key);
+  const storedValue = readStoredString(key);
 
   if (storedValue === "true") {
     return true;
@@ -92,11 +96,7 @@ export function readStoredBoolean(key: string, fallbackValue: boolean) {
  * @returns 0 이상의 복원된 숫자 값
  */
 export function readStoredNumber(key: string, fallbackValue: number) {
-  if (!canUseStorage()) {
-    return fallbackValue;
-  }
-
-  const storedValue = window.localStorage.getItem(key);
+  const storedValue = readStoredString(key);
 
   if (storedValue === null) {
     return fallbackValue;
@@ -116,11 +116,7 @@ export function readStoredNumber(key: string, fallbackValue: number) {
  * @returns 파싱 실패나 형식 불일치가 있으면 빈 객체
  */
 export function readStoredCharacterStats(): CharacterStats {
-  if (!canUseStorage()) {
-    return {};
-  }
-
-  const storedValue = window.localStorage.getItem(characterStatsStorageKey);
+  const storedValue = readStoredString(characterStatsStorageKey);
 
   if (storedValue === null) {
     return {};
@@ -180,11 +176,7 @@ export function readStoredCharacterStats(): CharacterStats {
  * @returns 저장값이 없거나 유효하지 않으면 기본 프리셋
  */
 export function readStoredTypingFontPreset() {
-  if (!canUseStorage()) {
-    return typingFontPresets[0].id;
-  }
-
-  const storedValue = window.localStorage.getItem(typingFontStorageKey);
+  const storedValue = readStoredString(typingFontStorageKey);
 
   if (storedValue !== null && isTypingFontPresetId(storedValue)) {
     return storedValue;
@@ -207,11 +199,7 @@ function isKeyboardLayoutId(value: string): value is KeyboardLayoutId {
  * @returns 저장값이 없거나 잘못되면 null (모달 표시용)
  */
 export function readStoredKeyboardLayout(): KeyboardLayoutId | null {
-  if (!canUseStorage()) {
-    return null;
-  }
-
-  const storedValue = window.localStorage.getItem(keyboardLayoutStorageKey);
+  const storedValue = readStoredString(keyboardLayoutStorageKey);
 
   if (storedValue !== null && isKeyboardLayoutId(storedValue)) {
     return storedValue;
@@ -248,11 +236,7 @@ function getSystemTheme(): AppTheme {
  * @returns 저장값이 없으면 시스템 선호, 잘못된 값이면 dark
  */
 export function readStoredTheme(): AppTheme {
-  if (!canUseStorage()) {
-    return getSystemTheme();
-  }
-
-  const storedValue = window.localStorage.getItem(themeStorageKey);
+  const storedValue = readStoredString(themeStorageKey);
 
   if (storedValue !== null && isAppTheme(storedValue)) {
     return storedValue;
@@ -274,14 +258,18 @@ export function applyTheme(theme: AppTheme) {
 }
 
 /**
- * 브라우저 저장소에 문자열 값을 기록한다.
+ * 브라우저 저장소에 문자열 값을 기록한다. 저장 실패는 플레이를 막지 않는다.
  * @param key 저장할 localStorage 키
  * @param value 직렬화된 설정값
  */
 export function writeStoredValue(key: string, value: string) {
-  if (!canUseStorage()) {
+  if (typeof window === "undefined") {
     return;
   }
 
-  window.localStorage.setItem(key, value);
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // 저장소 차단·용량 초과 시 현재 세션만 유지
+  }
 }

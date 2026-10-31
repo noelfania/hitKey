@@ -136,9 +136,23 @@
 .mode-button:focus-visible,
 .restart-button:focus-visible,
 .assist-toggle:focus-visible,
-.keyboard-setting-button:focus-visible {
+.keyboard-setting-button:focus-visible,
+.layout-modal-option:focus-visible,
+.layout-modal-cancel:focus-visible,
+.kana-footer-button:focus-visible,
+.kana-flick-key.is-restart:focus-visible {
   outline: 2px solid rgba(139, 233, 253, 0.82);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* HUD 영역: 점수 카드, 손 통계, 게이지를 한 묶음으로 관리한다 */

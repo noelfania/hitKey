@@ -1,7 +1,7 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-25
+verified: 2026-10-31
 ---
 
 # 백로그 아이디어
@@ -10,4 +10,4 @@ verified: 2026-07-25
 
 ## 오디오
 
-- [ ] iOS/WebKit 효과음 안정화 — 상세: [known-issues.md](known-issues.md)
+- [ ] iOS/WebKit 효과음 실기기 확인 (v1.4.3 수정 반영) — 상세: [known-issues.md](known-issues.md)

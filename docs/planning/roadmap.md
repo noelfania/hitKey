@@ -1,13 +1,14 @@
 ---
 status: active
 audience: developer
-verified: 2026-07-25
+verified: 2026-10-31
 ---
 
 # 로드맵
 
 ## 완료 (CHANGELOG 참고)
 
+- v1.4.3: 입력·판정·오디오·저장소 버그 수정, 접근성 보강, 자동 테스트 도입 — [CHANGELOG.md](../../CHANGELOG.md)
 - v1.4.2: 카나 상단 클러스터 / 하단 도크 레이아웃, Restart 단일 셀, iOS 오디오 known-issue 문서 — [CHANGELOG.md](../../CHANGELOG.md)
 - v1.4.1: 카나 게이지 위치·Most missed 배치, Web Audio unlock 강화 — [CHANGELOG.md](../../CHANGELOG.md)
 - v1.4.0: 카나 집중 게이지·속도 판정(PERFECT/GOOD/OK)·Restart — [CHANGELOG.md](../../CHANGELOG.md)

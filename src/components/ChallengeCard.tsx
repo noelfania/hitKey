@@ -149,7 +149,7 @@ export function ChallengeCard(props: ChallengeCardProps) {
       <div class="challenge-card-main">
         <div class="challenge-line">
           <div class="challenge-current">
-            <div class="challenge-focus">
+            <div class="challenge-focus" aria-live="polite">
               <ChallengeCharacter
                 character={props.challenge().character}
                 class="challenge-character challenge-character-current"
@@ -185,7 +185,10 @@ export function ChallengeCard(props: ChallengeCardProps) {
           </div>
         </div>
       </div>
-      <div class={`feedback feedback-slot feedback-${props.feedback().tone}`}>
+      <div
+        class={`feedback feedback-slot feedback-${props.feedback().tone}`}
+        aria-live="polite"
+      >
         <div class="feedback-copy">
           <span class="feedback-label">{props.feedback().label}</span>
           <span class="feedback-detail">

@@ -102,7 +102,10 @@ function PadCellView(props: PadCellViewProps) {
             event.preventDefault();
             props.onUnlockAudio?.();
           }}
-          onClick={() => props.onRestart()}
+          onClick={() => {
+            props.onUnlockAudio?.();
+            props.onRestart();
+          }}
         >
           <span class="kana-restart-label">Restart</span>
         </button>

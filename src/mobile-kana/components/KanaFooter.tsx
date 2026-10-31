@@ -25,6 +25,7 @@ export function KanaFooter(props: KanaFooterProps) {
             "kana-footer-button": true,
             "is-active": props.script() === "hiragana",
           }}
+          aria-pressed={props.script() === "hiragana"}
           onClick={() => props.setScript("hiragana")}
         >
           Hiragana
@@ -35,6 +36,7 @@ export function KanaFooter(props: KanaFooterProps) {
             "kana-footer-button": true,
             "is-active": props.script() === "katakana",
           }}
+          aria-pressed={props.script() === "katakana"}
           onClick={() => props.setScript("katakana")}
         >
           Katakana
@@ -49,6 +51,7 @@ export function KanaFooter(props: KanaFooterProps) {
             "kana-footer-button": true,
             "is-active": props.soundEnabled(),
           }}
+          aria-pressed={props.soundEnabled()}
           onClick={() => {
             const next = !props.soundEnabled();
             props.setSoundEnabled(next, { playChime: next });

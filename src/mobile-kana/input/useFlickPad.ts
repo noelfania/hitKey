@@ -5,7 +5,6 @@ import type { KanaScript } from "../game/types";
 const flickThresholdPx = 28;
 
 type ActivePointer = {
-  pointerId: number;
   keyId: FlickKeyId;
   startX: number;
   startY: number;
@@ -15,7 +14,7 @@ type UseFlickPadOptions = {
   getScript: () => KanaScript;
   onCharacter: (character: string) => void;
   isLocked: () => boolean;
-  /** iOS 등에서 오디오 잠금 해제 (pointerdown 제스처) */
+  /** iOS 등에서 오디오 잠금 해제 (터치는 pointerup만 제스처로 인정될 수 있어 양쪽에서 호출) */
   onUnlockAudio?: () => void;
 };
 
@@ -23,7 +22,8 @@ type UseFlickPadOptions = {
  * pointer 제스처로 플릭 문자를 확정한다.
  */
 export function createFlickPadController(options: UseFlickPadOptions) {
-  let active: ActivePointer | null = null;
+  // 양손으로 겹쳐 누르는 빠른 입력도 받도록 포인터별로 추적한다.
+  const activePointers = new Map<number, ActivePointer>();
 
   /**
    * 이동량으로 플릭 방향을 판정한다.
@@ -52,30 +52,29 @@ export function createFlickPadController(options: UseFlickPadOptions) {
     if (options.isLocked()) {
       return;
     }
-    if (active !== null) {
-      return;
-    }
     const target = event.currentTarget;
     if (target instanceof Element) {
       target.setPointerCapture(event.pointerId);
     }
-    active = {
-      pointerId: event.pointerId,
+    activePointers.set(event.pointerId, {
       keyId,
       startX: event.clientX,
       startY: event.clientY,
-    };
+    });
   }
 
   /**
    * pointerup/cancel 시 문자를 확정한다.
    */
   function handlePointerUp(event: PointerEvent): void {
-    if (active === null || active.pointerId !== event.pointerId) {
+    options.onUnlockAudio?.();
+
+    const active = activePointers.get(event.pointerId);
+    if (active === undefined) {
       return;
     }
     const { keyId, startX, startY } = active;
-    active = null;
+    activePointers.delete(event.pointerId);
 
     if (options.isLocked()) {
       return;
@@ -98,9 +97,7 @@ export function createFlickPadController(options: UseFlickPadOptions) {
    * 캡처 손실 시 활성 제스처를 버린다.
    */
   function handlePointerCancel(event: PointerEvent): void {
-    if (active !== null && active.pointerId === event.pointerId) {
-      active = null;
-    }
+    activePointers.delete(event.pointerId);
   }
 
   return {
